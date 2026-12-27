@@ -30,14 +30,11 @@ Due to the recent changes in MacOS 10.10+, applications are now incapable of swi
 Building & Running
 ----------------------------------------
 
-Objektiv requires [CocoaPods][] in order to be built.
+Open `Objektiv.xcodeproj` in Xcode and run it, or build it from the
+command line:
 
-After cloning this repository, run:
-
-    $ pod install
-
-in order to grab dependencies. Also, make sure that you open
-`Objektiv.xcworkspace`, not `Objektiv.xcodeproj`.
+    $ xcodebuild -target Objektiv
+    $ open build/Release/Objektiv.app
 
 Copyright & About
 ----------------------------------------
@@ -68,7 +65,6 @@ Credits
   [logo]:        Objektiv/Objektiv.iconset/icon_128x128.png
   [download]:    https://github.com/nthloop/Objektiv/releases
   [nth loop]:    http://nthloop.com
-  [CocoaPods]:   http://cocoapods.org/
   [ZeroKit]:     https://github.com/eczarny/zerokit
   [MASShortcut]: https://github.com/shpakovski/MASShortcut
   [CDEvents]:    http://aron.cedercrantz.com/CDEvents/

@@ -15,9 +15,9 @@
 #import "BrowsersMenu.h"
 #import "OverlayWindow.h"
 #import "ZeroKitUtilities.h"
-#import <MASShortcut/Shortcut.h>
+#import "Shortcut.h"
 #import "PFMoveApplication.h"
-#import <CDEvents.h>
+#import "CDEvents.h"
 
 @interface AppDelegate()
 {

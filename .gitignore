@@ -1,6 +1,5 @@
 tmp
 project.xcworkspace
 xcuserdata
-Podfile.lock
-Pods
+build
 .DS_Store

@@ -7,7 +7,15 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		077A67CDE873246BEC483355 /* MASShortcutView.m in Sources */ = {isa = PBXBuildFile; fileRef = 7A396EEA27E66AB6B2C9BFEC /* MASShortcutView.m */; };
+		21289C5CC45D7E839A83F21C /* MASLocalization.m in Sources */ = {isa = PBXBuildFile; fileRef = 37E4E01E001BC28562524415 /* MASLocalization.m */; };
+		2AA6D8A57C2AB9D70E3CE3CF /* MASShortcut.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 40B549BB0B0EBA1D7ACC27E6 /* MASShortcut.bundle */; };
 		307D52181689B493003D6C8C /* objektiv-overlay.png in Resources */ = {isa = PBXBuildFile; fileRef = 307D52161689B493003D6C8C /* objektiv-overlay.png */; };
+		40992600DC0FE32241296194 /* MASShortcutView+Bindings.m in Sources */ = {isa = PBXBuildFile; fileRef = 5B0E8356965AEDA30A531230 /* MASShortcutView+Bindings.m */; };
+		4ED73BC2EF4A35DF3FDDAC3D /* MASShortcutBinder.m in Sources */ = {isa = PBXBuildFile; fileRef = 9107245B880573B73129305D /* MASShortcutBinder.m */; };
+		5480909A25580D9AC868537E /* MASShortcutValidator.m in Sources */ = {isa = PBXBuildFile; fileRef = FD1C3D02C84643FDF6B6E5D8 /* MASShortcutValidator.m */; };
+		777719F01476392824039528 /* MASDictionaryTransformer.m in Sources */ = {isa = PBXBuildFile; fileRef = 1C5AA6BD9EB0D7FFD5A0B7C0 /* MASDictionaryTransformer.m */; };
+		85496082A35CAC5BCEEF7CB9 /* CDEvents.m in Sources */ = {isa = PBXBuildFile; fileRef = FAD4AAE57641C89093CE86A1 /* CDEvents.m */; };
 		BC084585168484D500619E60 /* ZeroKitUtilities.m in Sources */ = {isa = PBXBuildFile; fileRef = BC084584168484D500619E60 /* ZeroKitUtilities.m */; settings = {COMPILER_FLAGS = "-fno-objc-arc"; }; };
 		BC084589168498D000619E60 /* PFMoveApplication.m in Sources */ = {isa = PBXBuildFile; fileRef = BC084588168498D000619E60 /* PFMoveApplication.m */; settings = {COMPILER_FLAGS = "-fno-objc-arc"; }; };
 		BC08458D1684998600619E60 /* NSString+SymlinksAndAliases.m in Sources */ = {isa = PBXBuildFile; fileRef = BC08458B1684998600619E60 /* NSString+SymlinksAndAliases.m */; settings = {COMPILER_FLAGS = "-fno-objc-arc"; }; };
@@ -38,7 +46,11 @@
 		BCE2D47F1681B76200F4B40D /* OverlayWindow.m in Sources */ = {isa = PBXBuildFile; fileRef = BCE2D47E1681B76200F4B40D /* OverlayWindow.m */; };
 		BCE2D4861681CD4300F4B40D /* OverlayWindowView.m in Sources */ = {isa = PBXBuildFile; fileRef = BCE2D4851681CD4300F4B40D /* OverlayWindowView.m */; };
 		BCFF40CD167F3D8D00F9B8C5 /* ImageUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = BCFF40CC167F3D8D00F9B8C5 /* ImageUtils.m */; };
-		C57AFA7BC45F63236D4F5DDC /* libPods-Objektiv.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D586439309ED799E410F4B8 /* libPods-Objektiv.a */; };
+		C56C8424975A6BA60C0B17DC /* CDEvent.m in Sources */ = {isa = PBXBuildFile; fileRef = E50181475176801818AA67B7 /* CDEvent.m */; };
+		D6690045EFED43AE1D30DC53 /* MASShortcut.m in Sources */ = {isa = PBXBuildFile; fileRef = 87F8FBA8C13B08AE120C3BD5 /* MASShortcut.m */; };
+		E406B8042547D64604894735 /* CoreServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7C34E15857E16879B566D1C2 /* CoreServices.framework */; };
+		E48E20575B45CA831DF6C739 /* MASShortcutMonitor.m in Sources */ = {isa = PBXBuildFile; fileRef = D68A0614962F4FC8A94D8D61 /* MASShortcutMonitor.m */; };
+		F45B9038BF83B909744A39DE /* MASHotKey.m in Sources */ = {isa = PBXBuildFile; fileRef = 05B01072215D63D0B5DE0E89 /* MASHotKey.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -65,11 +77,28 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		1A16FB89B189A169D683F7E2 /* Pods-Objektiv.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Objektiv.debug.xcconfig"; path = "Pods/Target Support Files/Pods-Objektiv/Pods-Objektiv.debug.xcconfig"; sourceTree = "<group>"; };
+		051001BBBF8158B68FC29B0D /* MASShortcut.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MASShortcut.h; sourceTree = "<group>"; };
+		05B01072215D63D0B5DE0E89 /* MASHotKey.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MASHotKey.m; sourceTree = "<group>"; };
+		10501F7255F81D2A13E078FF /* Shortcut.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Shortcut.h; sourceTree = "<group>"; };
+		1451746C0E8D4B02D9117BF4 /* compat.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = compat.h; sourceTree = "<group>"; };
+		15E25EE217572DB5D130E41E /* CDEvents.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CDEvents.h; sourceTree = "<group>"; };
+		1C5AA6BD9EB0D7FFD5A0B7C0 /* MASDictionaryTransformer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MASDictionaryTransformer.m; sourceTree = "<group>"; };
+		1F23D925EB54F173F9E0B7D7 /* CDEvent.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CDEvent.h; sourceTree = "<group>"; };
 		307D52171689B493003D6C8C /* en */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = en; path = "en.lproj/objektiv-overlay.png"; sourceTree = "<group>"; };
-		3D586439309ED799E410F4B8 /* libPods-Objektiv.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Objektiv.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		8F7216227D724BE9A9EBC6DC /* libPods.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libPods.a; sourceTree = BUILT_PRODUCTS_DIR; };
-		B1FCC4D6C80F9B9D903BC35D /* Pods-Objektiv.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Objektiv.release.xcconfig"; path = "Pods/Target Support Files/Pods-Objektiv/Pods-Objektiv.release.xcconfig"; sourceTree = "<group>"; };
+		37E4E01E001BC28562524415 /* MASLocalization.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MASLocalization.m; sourceTree = "<group>"; };
+		40B549BB0B0EBA1D7ACC27E6 /* MASShortcut.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = MASShortcut.bundle; sourceTree = "<group>"; };
+		4F4050B8E6B6694656621091 /* MASShortcutView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MASShortcutView.h; sourceTree = "<group>"; };
+		5B0E8356965AEDA30A531230 /* MASShortcutView+Bindings.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = "MASShortcutView+Bindings.m"; sourceTree = "<group>"; };
+		762C8A20B36730F810248E7E /* MASShortcutBinder.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MASShortcutBinder.h; sourceTree = "<group>"; };
+		78A0382EFAB673CD3C12B784 /* MASKeyCodes.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MASKeyCodes.h; sourceTree = "<group>"; };
+		7A396EEA27E66AB6B2C9BFEC /* MASShortcutView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MASShortcutView.m; sourceTree = "<group>"; };
+		7C34E15857E16879B566D1C2 /* CoreServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreServices.framework; path = System/Library/Frameworks/CoreServices.framework; sourceTree = SDKROOT; };
+		87F8FBA8C13B08AE120C3BD5 /* MASShortcut.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MASShortcut.m; sourceTree = "<group>"; };
+		880F02B3F6ED27B222C7CDD2 /* MASHotKey.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MASHotKey.h; sourceTree = "<group>"; };
+		8BB156500C67E0CCAC1E8877 /* MASDictionaryTransformer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MASDictionaryTransformer.h; sourceTree = "<group>"; };
+		9107245B880573B73129305D /* MASShortcutBinder.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MASShortcutBinder.m; sourceTree = "<group>"; };
+		A74CF204373C73A956F86879 /* MASLocalization.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MASLocalization.h; sourceTree = "<group>"; };
+		B09BC1301012AD8310212540 /* MASKeyMasks.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MASKeyMasks.h; sourceTree = "<group>"; };
 		BC084583168484D500619E60 /* ZeroKitUtilities.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = ZeroKitUtilities.h; path = zerokit/ZeroKitUtilities.h; sourceTree = "<group>"; };
 		BC084584168484D500619E60 /* ZeroKitUtilities.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = ZeroKitUtilities.m; path = zerokit/ZeroKitUtilities.m; sourceTree = "<group>"; };
 		BC084587168498D000619E60 /* PFMoveApplication.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = PFMoveApplication.h; path = potionfactory/PFMoveApplication.h; sourceTree = "<group>"; };
@@ -80,6 +109,7 @@
 		BC08459116849D2C00619E60 /* en */ = {isa = PBXFileReference; fileEncoding = 10; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/MoveApplication.strings; sourceTree = "<group>"; };
 		BC265CC916AAF9CE00DB7EDD /* Browsers.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Browsers.h; sourceTree = "<group>"; };
 		BC265CCA16AAF9CE00DB7EDD /* Browsers.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = Browsers.m; sourceTree = "<group>"; };
+		BC324777A86255B03C42123B /* MASShortcutMonitor.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MASShortcutMonitor.h; sourceTree = "<group>"; };
 		BC502C73166F6F0B0075E4D8 /* MainMenu.nib */ = {isa = PBXFileReference; lastKnownFileType = file.bplist; path = MainMenu.nib; sourceTree = "<group>"; };
 		BC605B09165B71D500933942 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = en; path = en.lproj/Defaults.plist; sourceTree = "<group>"; };
 		BC68B2D71653CF92009465F5 /* Carbon.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Carbon.framework; path = System/Library/Frameworks/Carbon.framework; sourceTree = SDKROOT; };
@@ -121,6 +151,13 @@
 		BCE2D4851681CD4300F4B40D /* OverlayWindowView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = OverlayWindowView.m; sourceTree = "<group>"; };
 		BCFF40CB167F3D8D00F9B8C5 /* ImageUtils.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ImageUtils.h; sourceTree = "<group>"; };
 		BCFF40CC167F3D8D00F9B8C5 /* ImageUtils.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ImageUtils.m; sourceTree = "<group>"; };
+		CAC1F238C7E699B86856B85B /* CDEventsDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CDEventsDelegate.h; sourceTree = "<group>"; };
+		D68A0614962F4FC8A94D8D61 /* MASShortcutMonitor.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MASShortcutMonitor.m; sourceTree = "<group>"; };
+		D92259C805DE587A3089C0D0 /* MASShortcutView+Bindings.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "MASShortcutView+Bindings.h"; sourceTree = "<group>"; };
+		E50181475176801818AA67B7 /* CDEvent.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CDEvent.m; sourceTree = "<group>"; };
+		F63B2C6636325D60552F70F8 /* MASShortcutValidator.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MASShortcutValidator.h; sourceTree = "<group>"; };
+		FAD4AAE57641C89093CE86A1 /* CDEvents.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CDEvents.m; sourceTree = "<group>"; };
+		FD1C3D02C84643FDF6B6E5D8 /* MASShortcutValidator.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MASShortcutValidator.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -132,7 +169,7 @@
 				BCBC14FB167F0E06007D12E3 /* QuartzCore.framework in Frameworks */,
 				BC68B2D81653CF92009465F5 /* Carbon.framework in Frameworks */,
 				BCB54DE3164291F8003A59DF /* Cocoa.framework in Frameworks */,
-				C57AFA7BC45F63236D4F5DDC /* libPods-Objektiv.a in Frameworks */,
+				E406B8042547D64604894735 /* CoreServices.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -148,13 +185,46 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		632D564DC94D6DBC88A95897 /* Pods */ = {
+		4BC65D3E0574BF9620CA48B8 /* MASShortcut */ = {
 			isa = PBXGroup;
 			children = (
-				1A16FB89B189A169D683F7E2 /* Pods-Objektiv.debug.xcconfig */,
-				B1FCC4D6C80F9B9D903BC35D /* Pods-Objektiv.release.xcconfig */,
+				8BB156500C67E0CCAC1E8877 /* MASDictionaryTransformer.h */,
+				1C5AA6BD9EB0D7FFD5A0B7C0 /* MASDictionaryTransformer.m */,
+				880F02B3F6ED27B222C7CDD2 /* MASHotKey.h */,
+				05B01072215D63D0B5DE0E89 /* MASHotKey.m */,
+				78A0382EFAB673CD3C12B784 /* MASKeyCodes.h */,
+				B09BC1301012AD8310212540 /* MASKeyMasks.h */,
+				A74CF204373C73A956F86879 /* MASLocalization.h */,
+				37E4E01E001BC28562524415 /* MASLocalization.m */,
+				051001BBBF8158B68FC29B0D /* MASShortcut.h */,
+				87F8FBA8C13B08AE120C3BD5 /* MASShortcut.m */,
+				762C8A20B36730F810248E7E /* MASShortcutBinder.h */,
+				9107245B880573B73129305D /* MASShortcutBinder.m */,
+				BC324777A86255B03C42123B /* MASShortcutMonitor.h */,
+				D68A0614962F4FC8A94D8D61 /* MASShortcutMonitor.m */,
+				F63B2C6636325D60552F70F8 /* MASShortcutValidator.h */,
+				FD1C3D02C84643FDF6B6E5D8 /* MASShortcutValidator.m */,
+				D92259C805DE587A3089C0D0 /* MASShortcutView+Bindings.h */,
+				5B0E8356965AEDA30A531230 /* MASShortcutView+Bindings.m */,
+				4F4050B8E6B6694656621091 /* MASShortcutView.h */,
+				7A396EEA27E66AB6B2C9BFEC /* MASShortcutView.m */,
+				10501F7255F81D2A13E078FF /* Shortcut.h */,
+				40B549BB0B0EBA1D7ACC27E6 /* MASShortcut.bundle */,
 			);
-			name = Pods;
+			path = MASShortcut;
+			sourceTree = "<group>";
+		};
+		99893B482F51F0C9B6B0B7C9 /* CDEvents */ = {
+			isa = PBXGroup;
+			children = (
+				1F23D925EB54F173F9E0B7D7 /* CDEvent.h */,
+				E50181475176801818AA67B7 /* CDEvent.m */,
+				15E25EE217572DB5D130E41E /* CDEvents.h */,
+				FAD4AAE57641C89093CE86A1 /* CDEvents.m */,
+				CAC1F238C7E699B86856B85B /* CDEventsDelegate.h */,
+				1451746C0E8D4B02D9117BF4 /* compat.h */,
+			);
+			path = CDEvents;
 			sourceTree = "<group>";
 		};
 		BC0845861684856100619E60 /* zerokit */ = {
@@ -225,7 +295,6 @@
 				BCB54E05164291F8003A59DF /* ObjektivTests */,
 				BCB54DE1164291F8003A59DF /* Frameworks */,
 				BCB54DDF164291F8003A59DF /* Products */,
-				632D564DC94D6DBC88A95897 /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
@@ -245,10 +314,9 @@
 				BCBC14FA167F0E06007D12E3 /* QuartzCore.framework */,
 				BC68B2D71653CF92009465F5 /* Carbon.framework */,
 				BCB54DE2164291F8003A59DF /* Cocoa.framework */,
+				7C34E15857E16879B566D1C2 /* CoreServices.framework */,
 				BCB54E00164291F8003A59DF /* SenTestingKit.framework */,
 				BCB54DE4164291F8003A59DF /* Other Frameworks */,
-				8F7216227D724BE9A9EBC6DC /* libPods.a */,
-				3D586439309ED799E410F4B8 /* libPods-Objektiv.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -269,6 +337,8 @@
 				BC08458A168498D600619E60 /* potionfactory */,
 				BC0845861684856100619E60 /* zerokit */,
 				BCB54E1F1642981C003A59DF /* mozilla */,
+				99893B482F51F0C9B6B0B7C9 /* CDEvents */,
+				4BC65D3E0574BF9620CA48B8 /* MASShortcut */,
 				BCB54DE9164291F8003A59DF /* Supporting Files */,
 				BC0845931684A1CA00619E60 /* source */,
 			);
@@ -329,13 +399,10 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = BCB54E10164291F8003A59DF /* Build configuration list for PBXNativeTarget "Objektiv" */;
 			buildPhases = (
-				E1D9A9F4FFEC3FE84B17A5EB /* [CP] Check Pods Manifest.lock */,
 				BCB54DDA164291F8003A59DF /* Sources */,
 				BCBC14FF167F23DD007D12E3 /* Copy Frameworks */,
 				BCB54DDB164291F8003A59DF /* Frameworks */,
 				BCB54DDC164291F8003A59DF /* Resources */,
-				0070E76AAF2C4318AFF32B85 /* [CP] Copy Pods Resources */,
-				00C11E93EAAA97585CEAC36E /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -408,6 +475,7 @@
 				BC08459216849D2C00619E60 /* MoveApplication.strings in Resources */,
 				307D52181689B493003D6C8C /* objektiv-overlay.png in Resources */,
 				BC9A149816ADE25000495314 /* Objektiv.iconset in Resources */,
+				2AA6D8A57C2AB9D70E3CE3CF /* MASShortcut.bundle in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -422,35 +490,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		0070E76AAF2C4318AFF32B85 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-			);
-			name = "[CP] Copy Pods Resources";
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${SRCROOT}/Pods/Target Support Files/Pods-Objektiv/Pods-Objektiv-resources.sh\"\n";
-		};
-		00C11E93EAAA97585CEAC36E /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${SRCROOT}/Pods/Target Support Files/Pods-Objektiv/Pods-Objektiv-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
 		BCB54DFD164291F8003A59DF /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -463,21 +502,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "# Run the unit tests in this test bundle.\n\"${SYSTEM_DEVELOPER_DIR}/Tools/RunUnitTests\"\n";
-		};
-		E1D9A9F4FFEC3FE84B17A5EB /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_ROOT}/../Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n";
-			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -499,6 +523,17 @@
 				BC084589168498D000619E60 /* PFMoveApplication.m in Sources */,
 				BC08458D1684998600619E60 /* NSString+SymlinksAndAliases.m in Sources */,
 				BC265CCB16AAF9CE00DB7EDD /* Browsers.m in Sources */,
+				C56C8424975A6BA60C0B17DC /* CDEvent.m in Sources */,
+				85496082A35CAC5BCEEF7CB9 /* CDEvents.m in Sources */,
+				777719F01476392824039528 /* MASDictionaryTransformer.m in Sources */,
+				F45B9038BF83B909744A39DE /* MASHotKey.m in Sources */,
+				21289C5CC45D7E839A83F21C /* MASLocalization.m in Sources */,
+				D6690045EFED43AE1D30DC53 /* MASShortcut.m in Sources */,
+				4ED73BC2EF4A35DF3FDDAC3D /* MASShortcutBinder.m in Sources */,
+				E48E20575B45CA831DF6C739 /* MASShortcutMonitor.m in Sources */,
+				5480909A25580D9AC868537E /* MASShortcutValidator.m in Sources */,
+				40992600DC0FE32241296194 /* MASShortcutView+Bindings.m in Sources */,
+				077A67CDE873246BEC483355 /* MASShortcutView.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -666,14 +701,12 @@
 		};
 		BCB54E11164291F8003A59DF /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 1A16FB89B189A169D683F7E2 /* Pods-Objektiv.debug.xcconfig */;
 			buildSettings = {
 				COMBINE_HIDPI_IMAGES = YES;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Objektiv/Objektiv-Prefix.pch";
 				INFOPLIST_FILE = "Objektiv/Objektiv-Info.plist";
 				MACOSX_DEPLOYMENT_TARGET = 10.7;
-				OTHER_LDFLAGS = "$(inherited)";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.nthloop.${PRODUCT_NAME:rfc1034identifier}";
 				PRODUCT_NAME = Objektiv;
 				SCAN_ALL_SOURCE_FILES_FOR_INCLUDES = NO;
@@ -683,14 +716,12 @@
 		};
 		BCB54E12164291F8003A59DF /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = B1FCC4D6C80F9B9D903BC35D /* Pods-Objektiv.release.xcconfig */;
 			buildSettings = {
 				COMBINE_HIDPI_IMAGES = YES;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
 				GCC_PREFIX_HEADER = "Objektiv/Objektiv-Prefix.pch";
 				INFOPLIST_FILE = "Objektiv/Objektiv-Info.plist";
 				MACOSX_DEPLOYMENT_TARGET = 10.7;
-				OTHER_LDFLAGS = "$(inherited)";
 				PRODUCT_BUNDLE_IDENTIFIER = "com.nthloop.${PRODUCT_NAME:rfc1034identifier}";
 				PRODUCT_NAME = Objektiv;
 				SCAN_ALL_SOURCE_FILES_FOR_INCLUDES = NO;

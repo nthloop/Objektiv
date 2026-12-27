@@ -8,7 +8,7 @@
 
 #import "PrefsController.h"
 #import "Constants.h"
-#import <MASShortcut/MASShortcut.h>
+#import "MASShortcut.h"
 
 @interface PrefsController ()
 {
