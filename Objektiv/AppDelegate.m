@@ -18,6 +18,7 @@
 #import "Shortcut.h"
 #import "PFMoveApplication.h"
 #import "CDEvents.h"
+#import "HomebrewUpgrade.h"
 
 @interface AppDelegate()
 {
@@ -28,6 +29,8 @@
     NSWorkspace *sharedWorkspace;
     OverlayWindow *overlayWindow;
     CDEvents *cdEvents;
+    HomebrewUpgrade *homebrewUpgrade;
+    BOOL restarting;
     NSString *_defaultBrowser;
 }
 @end
@@ -89,6 +92,7 @@
     overlayWindow = [[OverlayWindow alloc] init];
 
     [self watchApplicationsFolder];
+    [self watchHomebrew];
 
     NSLog(@"applicationDidFinishLaunching :: finish");
 }
@@ -105,6 +109,62 @@
         [[Browsers sharedInstance] findBrowsersAsync];
     }];
     cdEvents.ignoreEventsFromSubDirectories = YES;
+}
+
+- (void)watchHomebrew
+{
+    homebrewUpgrade = [[HomebrewUpgrade alloc] initWithAppPath:[[NSBundle mainBundle] bundlePath]];
+    __weak AppDelegate *weakSelf = self;
+    [homebrewUpgrade watchWithBlock:^{
+        [weakSelf restartAfterUpgrade];
+    }];
+    // The link may already have changed before the watcher was registered.
+    [self restartAfterUpgrade];
+}
+
+- (void)restartAfterUpgrade
+{
+    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:_cmd object:nil];
+
+    NSURL *newVersion = homebrewUpgrade.otherVersion;
+    if (!newVersion || restarting) return;
+
+    BOOL prefsAreOpen = self.prefsController.isWindowLoaded && self.prefsController.window.isVisible;
+    if (browserMenu.menuIsOpen || overlayWindow.isVisible || prefsAreOpen)
+    {
+        [self performSelector:_cmd withObject:nil afterDelay:10];
+        return;
+    }
+
+    NSLog(@"Restarting as %@", newVersion.path);
+    restarting = YES;
+
+    NSWorkspaceOpenConfiguration *configuration = [NSWorkspaceOpenConfiguration configuration];
+    // Reuse this exact installation if it is already running, never the old one.
+    configuration.createsNewApplicationInstance = NO;
+    configuration.allowsRunningApplicationSubstitution = NO;
+    configuration.activates = NO;
+    [sharedWorkspace openApplicationAtURL:newVersion
+                            configuration:configuration
+                        completionHandler:^(NSRunningApplication *app, NSError *error) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (app)
+            {
+                // A reused instance does not run its startup migration again.
+                NSURL *replacementURL = app.bundleURL;
+                NSBundle *replacement = replacementURL ? [NSBundle bundleWithURL:replacementURL] : nil;
+                if (replacement && [ZeroKitUtilities removeStaleLoginItemForBundle:replacement] &&
+                    [defaults boolForKey:PrefStartAtLogin]) {
+                    [ZeroKitUtilities enableLoginItemForBundle:replacement];
+                }
+                [NSApp terminate:nil];
+                return;
+            }
+            // Keep this version running. The next change by Homebrew tries again.
+            NSLog(@"Can't open the new version: %@", error);
+            restarting = NO;
+        });
+    }];
 }
 
 - (BOOL)applicationShouldHandleReopen: (NSApplication *)application hasVisibleWindows: (BOOL)visibleWindows
