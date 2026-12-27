@@ -68,11 +68,13 @@
     }
 }
 
-// macOS keeps one login item per app, tied to one copy of it. Homebrew deletes the old
-// version after an upgrade, which leaves an item that does nothing and blocks a new one.
-+ (BOOL)removeDeadLoginItemForBundle: (NSBundle *)bundle {
+// A login item can still point to an older copy after an upgrade, whether or not
+// Homebrew has deleted that copy. Leave the current item and an empty list alone.
++ (BOOL)removeStaleLoginItemForBundle: (NSBundle *)bundle {
     LSSharedFileListRef sharedFileList = LSSharedFileListCreate(NULL, kLSSharedFileListSessionLoginItems, NULL);
-    NSString *applicationName = [[[bundle bundlePath] lastPathComponent] stringByDeletingPathExtension];
+    NSString *applicationPath = [[bundle bundlePath] stringByResolvingSymlinksInPath];
+    NSString *applicationName = [[applicationPath lastPathComponent] stringByDeletingPathExtension];
+    NSString *applicationIdentifier = [bundle bundleIdentifier];
     BOOL removed = NO;
 
     if (sharedFileList) {
@@ -80,17 +82,24 @@
 
         for (id sharedFile in sharedFileListArray) {
             LSSharedFileListItemRef sharedFileListItem = (LSSharedFileListItemRef)sharedFile;
-            NSString *name = [(NSString *)LSSharedFileListItemCopyDisplayName(sharedFileListItem) autorelease];
-
-            if (![[name stringByDeletingPathExtension] isEqualToString: applicationName]) {
-                continue;
-            }
-
             CFURLRef applicationPathURL = NULL;
             OSStatus status = LSSharedFileListItemResolve(sharedFileListItem, kLSSharedFileListNoUserInteraction | kLSSharedFileListDoNotMountVolumes, &applicationPathURL, NULL);
+            BOOL stale = NO;
 
             if (status == fnfErr) {
-                LSSharedFileListItemRemove(sharedFileList, sharedFileListItem);
+                // A deleted bundle cannot provide its identifier; use the saved name.
+                NSString *name = [(NSString *)LSSharedFileListItemCopyDisplayName(sharedFileListItem) autorelease];
+                stale = [[name stringByDeletingPathExtension] isEqualToString: applicationName];
+            } else if (status == noErr && applicationPathURL) {
+                NSString *resolvedPath = [[(NSURL *)applicationPathURL path] stringByResolvingSymlinksInPath];
+                if (![resolvedPath isEqualToString: applicationPath]) {
+                    NSString *identifier = [[NSBundle bundleWithPath: resolvedPath] bundleIdentifier];
+                    stale = [applicationIdentifier length] > 0 && [identifier length] > 0 &&
+                        [identifier caseInsensitiveCompare: applicationIdentifier] == NSOrderedSame;
+                }
+            }
+
+            if (stale && LSSharedFileListItemRemove(sharedFileList, sharedFileListItem) == noErr) {
                 removed = YES;
             }
 

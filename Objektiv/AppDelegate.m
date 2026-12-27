@@ -63,8 +63,8 @@
     [ZeroKitUtilities registerDefaultsForBundle:[NSBundle mainBundle]];
     defaults = [NSUserDefaults standardUserDefaults];
 
-    // After an upgrade with Homebrew, the login item still points to the deleted old version.
-    if ([ZeroKitUtilities removeDeadLoginItemForBundle:[NSBundle mainBundle]]) {
+    // After an upgrade, the login item may still point to an older copy of the app.
+    if ([ZeroKitUtilities removeStaleLoginItemForBundle:[NSBundle mainBundle]]) {
         [self toggleLoginItem];
     }
 
