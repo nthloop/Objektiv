@@ -68,5 +68,44 @@
     }
 }
 
+// macOS keeps one login item per app, tied to one copy of it. Homebrew deletes the old
+// version after an upgrade, which leaves an item that does nothing and blocks a new one.
++ (BOOL)removeDeadLoginItemForBundle: (NSBundle *)bundle {
+    LSSharedFileListRef sharedFileList = LSSharedFileListCreate(NULL, kLSSharedFileListSessionLoginItems, NULL);
+    NSString *applicationName = [[[bundle bundlePath] lastPathComponent] stringByDeletingPathExtension];
+    BOOL removed = NO;
+
+    if (sharedFileList) {
+        NSArray *sharedFileListArray = (NSArray *)LSSharedFileListCopySnapshot(sharedFileList, NULL);
+
+        for (id sharedFile in sharedFileListArray) {
+            LSSharedFileListItemRef sharedFileListItem = (LSSharedFileListItemRef)sharedFile;
+            NSString *name = [(NSString *)LSSharedFileListItemCopyDisplayName(sharedFileListItem) autorelease];
+
+            if (![[name stringByDeletingPathExtension] isEqualToString: applicationName]) {
+                continue;
+            }
+
+            CFURLRef applicationPathURL = NULL;
+            OSStatus status = LSSharedFileListItemResolve(sharedFileListItem, kLSSharedFileListNoUserInteraction | kLSSharedFileListDoNotMountVolumes, &applicationPathURL, NULL);
+
+            if (status == fnfErr) {
+                LSSharedFileListItemRemove(sharedFileList, sharedFileListItem);
+                removed = YES;
+            }
+
+            if (applicationPathURL) {
+                CFRelease(applicationPathURL);
+            }
+        }
+
+        [sharedFileListArray release];
+        CFRelease(sharedFileList);
+    } else {
+        NSLog(@"Unable to create the shared file list.");
+    }
+
+    return removed;
+}
 
 @end

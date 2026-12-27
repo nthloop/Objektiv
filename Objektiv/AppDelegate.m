@@ -62,7 +62,12 @@
     NSLog(@"Setting defaults");
     [ZeroKitUtilities registerDefaultsForBundle:[NSBundle mainBundle]];
     defaults = [NSUserDefaults standardUserDefaults];
-    
+
+    // After an upgrade with Homebrew, the login item still points to the deleted old version.
+    if ([ZeroKitUtilities removeDeadLoginItemForBundle:[NSBundle mainBundle]]) {
+        [self toggleLoginItem];
+    }
+
     [self displayAreWeDefaultMsg];
 
     [defaults addObserver:self

@@ -33,7 +33,7 @@ class Objektiv < Formula
         ln -s #{opt_prefix}/Applications/Objektiv.app /Applications/
 
       Every version gets its own folder. So after an upgrade, quit Objektiv and
-      open it again. If you use "Launch on Login", turn it off and on again too.
+      open it again. That also keeps "Launch on Login" working.
     EOS
   end
 
