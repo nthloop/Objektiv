@@ -8,7 +8,7 @@ designer or use multiple browsers in your workflow.
 Install
 ----------------------------------------
 
-The app works with Mac OS X 10.8 (Mountain Lion) onwards.
+The app works with macOS 12 (Monterey) onwards.
 
 You can either **[download Objektiv][download]** or install it via homebrew: `brew install objektiv`
 
