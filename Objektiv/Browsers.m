@@ -105,7 +105,8 @@
     NSArray *identifiers = [sharedWorkspace installedBrowserIdentifiers];
 
     identifiers = [identifiers filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(id browserId, NSDictionary *bindings) {
-        return ![self doesString:browserId matchPatternsInArray:internalBlacklist];
+        // The blacklist is all lower case, but macOS reports our own ID with a capital O.
+        return ![self doesString:[browserId lowercaseString] matchPatternsInArray:internalBlacklist];
     }]];
 
     NSString *defaultBrowser = [self defaultBrowserIdentifier];
