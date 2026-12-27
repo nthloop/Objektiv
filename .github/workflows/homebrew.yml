@@ -18,6 +18,10 @@ jobs:
   bottle:
     runs-on: macos-latest
     timeout-minutes: 30
+    concurrency:
+      group: homebrew-${{ github.event_name == 'release' && 'releases' || github.run_id }}
+      queue: max
+      cancel-in-progress: false
     permissions:
       contents: write
     env:
@@ -29,6 +33,9 @@ jobs:
           # The formula to update is on the default branch, not at the tag.
           ref: ${{ github.event.release && github.event.repository.default_branch }}
 
+      - name: Test login item migration
+        run: bash Tests/run-login-item-tests.sh
+
       - name: Use this checkout as the Homebrew tap
         run: |
           tap=$(brew --repository nthloop/objektiv)
@@ -38,41 +45,62 @@ jobs:
       - name: Point the formula at the code to build
         run: |
           if [ -n "$TAG" ]; then
+            current_version=$(brew info --json=v2 nthloop/objektiv/objektiv | jq -r '.formulae[0].versions.stable // empty')
             repo=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY
             url=$repo/archive/refs/tags/$TAG.tar.gz
-            root_url=$repo/releases/download/$TAG
+            echo "RELEASE_ROOT_URL=$repo/releases/download/$TAG" >> "$GITHUB_ENV"
           else
             git archive --prefix=Objektiv/ --output="$RUNNER_TEMP/objektiv-0.tar.gz" HEAD
             url=file://$RUNNER_TEMP/objektiv-0.tar.gz
-            root_url=file://$PWD
           fi
-          echo "ROOT_URL=$root_url" >> "$GITHUB_ENV"
           sha256=$(curl -fsSL "$url" | shasum -a 256 | cut -d ' ' -f 1)
           URL=$url SHA256=$sha256 perl -ni -e '
             print unless /^  (url|sha256) "/;
             print qq(  url "$ENV{URL}"\n  sha256 "$ENV{SHA256}"\n) if /^  homepage /;
           ' HomebrewFormula/objektiv.rb
+          # An older release may still get a bottle, but must not downgrade the tap.
+          # brew only passes on variables whose names start with HOMEBREW_.
+          if [ -n "$TAG" ] && [ -n "$current_version" ]; then
+            release_version=$(brew info --json=v2 nthloop/objektiv/objektiv | jq -r '.formulae[0].versions.stable')
+            update_formula=$(HOMEBREW_CURRENT_VERSION=$current_version HOMEBREW_RELEASE_VERSION=$release_version brew ruby -e '
+              require "version"
+              puts Version.new(ENV.fetch("HOMEBREW_RELEASE_VERSION")) >= Version.new(ENV.fetch("HOMEBREW_CURRENT_VERSION"))
+            ')
+            echo "UPDATE_FORMULA=$update_formula" >> "$GITHUB_ENV"
+          fi
 
       - name: Build the bottle
         run: |
           brew install --build-bottle nthloop/objektiv/objektiv
-          brew bottle --json --no-rebuild --root-url="$ROOT_URL" nthloop/objektiv/objektiv
+          brew bottle --json --no-rebuild --root-url="file://$PWD" nthloop/objektiv/objektiv
           # Homebrew labels the bottle for this runner's macOS and chip, but the
           # app inside runs on every Mac.
           jq '.[].bottle.tags |= {all: .[]}' objektiv--*.json > bottle.json
           bottle=objektiv-$(jq -r '.[].formula.pkg_version' bottle.json).all.bottle.tar.gz
           mv objektiv--*.bottle.tar.gz "$bottle"
           echo "BOTTLE=$bottle" >> "$GITHUB_ENV"
-          brew bottle --merge --write --no-commit --no-all-checks bottle.json
 
-      - name: Attach the bottle to the release
+      - name: Reuse an existing release bottle
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$TAG" "$BOTTLE" --clobber
+        run: |
+          # Never replace an archive that an installed formula may reference.
+          # Reusing it also lets a run recover after uploading but before pushing.
+          gh release view "$TAG" --json assets > "$RUNNER_TEMP/release.json"
+          exists=$(jq -r --arg name "$BOTTLE" '.assets | any(.name == $name)' "$RUNNER_TEMP/release.json")
+          echo "BOTTLE_EXISTS=$exists" >> "$GITHUB_ENV"
+          if [ "$exists" = true ]; then
+            gh release download "$TAG" --pattern "$BOTTLE" --dir "$RUNNER_TEMP/released-bottle"
+            mv "$RUNNER_TEMP/released-bottle/$BOTTLE" "$BOTTLE"
+            sha256=$(shasum -a 256 "$BOTTLE" | cut -d ' ' -f 1)
+            jq --arg sha "$sha256" '.[].bottle.tags.all.sha256 = $sha' bottle.json > reused.json
+            mv reused.json bottle.json
+          fi
 
       - name: Install the bottle and open the app
         run: |
+          brew bottle --merge --write --no-commit --no-all-checks bottle.json
           brew uninstall nthloop/objektiv/objektiv
           brew install nthloop/objektiv/objektiv
           jq -e .poured_from_bottle "$(brew --prefix objektiv)/INSTALL_RECEIPT.json"
@@ -82,10 +110,23 @@ jobs:
           sleep 10
           pgrep -x Objektiv
 
+      - name: Attach the bottle to the release
+        if: github.event_name == 'release' && env.BOTTLE_EXISTS != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "$BOTTLE"
+
       - name: Update the formula
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && env.UPDATE_FORMULA != 'false'
         run: |
+          jq --arg url "$RELEASE_ROOT_URL" '.[].bottle.root_url = $url' bottle.json > release.json
+          brew bottle --merge --write --no-commit --no-all-checks release.json
+          if git diff --quiet -- HomebrewFormula/objektiv.rb; then
+            echo "The formula already points at this release."
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update the Homebrew formula to $TAG" HomebrewFormula/objektiv.rb
+          git pull --rebase
           git push
