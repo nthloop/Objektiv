@@ -33,8 +33,8 @@ jobs:
           # The formula to update is on the default branch, not at the tag.
           ref: ${{ github.event.release && github.event.repository.default_branch }}
 
-      - name: Test login item migration
-        run: bash Tests/run-login-item-tests.sh
+      - name: Test the browser list and the login item
+        run: bash Tests/run-tests.sh
 
       - name: Use this checkout as the Homebrew tap
         run: |
@@ -109,6 +109,9 @@ jobs:
           open "$(brew --prefix objektiv)/Applications/Objektiv.app"
           sleep 10
           pgrep -x Objektiv
+
+      - name: Check the menu and Launch on Login
+        run: bash Tests/check-app.sh "$(brew --prefix objektiv)/Applications/Objektiv.app"
 
       - name: Attach the bottle to the release
         if: github.event_name == 'release' && env.BOTTLE_EXISTS != 'true'

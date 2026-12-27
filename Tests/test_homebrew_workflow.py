@@ -154,8 +154,8 @@ class HomebrewWorkflowTests(unittest.TestCase):
         for step in STEPS:
             if "run" not in step:
                 continue
-            # The native helper has its own macOS-only regression harness.
-            if step["name"] == "Test login item migration":
+            # These test the app itself and only run on macOS.
+            if "Tests/" in step["run"]:
                 continue
             condition = step.get("if", "")
             if condition:

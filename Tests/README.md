@@ -1,25 +1,32 @@
-Run the login item migration regression tests on macOS from the repository root:
+The Homebrew workflow runs the first two on every pull request.
+
+## Browser list and login item
 
 ```sh
-bash Tests/run-login-item-tests.sh
+bash Tests/run-tests.sh
 ```
 
-The harness compiles the production helper with in-memory substitutes for the
-Shared File List functions. It creates temporary bundle fixtures and a symlink,
-then removes them. It never accesses the user's real login items.
+This needs macOS and the Xcode command-line tools. It compiles the app's own code
+with stand-ins for the macOS functions, so it never touches your real browsers or
+login items. It checks that Objektiv never lists itself as a browser, and that after
+an upgrade it replaces only a login item for an old or deleted copy of itself.
 
-It covers retained and deleted old versions, the current app and symlinks to it,
-unrelated items, an empty list after manual removal, API failures, and mixed lists.
-The existing app's preference still controls whether a successfully removed stale
-item is replaced. Actual login and Homebrew upgrade behavior require a macOS
-integration test in addition to this harness.
+## The running app
 
-Run the Homebrew workflow regression tests with:
+```sh
+bash Tests/check-app.sh path/to/Objektiv.app
+```
+
+This opens the app, reads its menu and turns Launch on Login on and off. It is meant
+for a CI machine: it resets Objektiv's settings, clicks on the screen, and needs
+permission to control the computer.
+
+## Homebrew workflow
 
 ```sh
 python3 -m unittest discover -s Tests -p 'test_*.py' -v
 ```
 
-These tests require Bash, jq, Perl, Git, curl, shasum, and Python with PyYAML.
-They execute the workflow's scripts with mocked Homebrew, GitHub, and macOS
-commands, without making real Homebrew or GitHub changes.
+This runs the workflow's scripts with stand-ins for Homebrew, GitHub and macOS, so
+nothing is installed or published. It needs Bash, jq, Perl, Git, curl, shasum, and
+Python with PyYAML.
