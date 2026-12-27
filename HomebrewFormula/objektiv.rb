@@ -39,6 +39,7 @@ class Objektiv < Formula
 
   test do
     app = prefix/"Applications/Objektiv.app"
+    assert_path_exists app/"Contents/Resources/ThirdPartyNotices.txt"
     system "/usr/bin/codesign", "--verify", "--strict", app
     archs = shell_output("/usr/bin/lipo -archs #{app}/Contents/MacOS/Objektiv").split
     assert_equal %w[arm64 x86_64], archs.sort

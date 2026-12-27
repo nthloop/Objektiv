@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		03A4EDCA48F64A1E8DFE8620 /* ThirdPartyNotices.txt in Resources */ = {isa = PBXBuildFile; fileRef = A944B65F056C482BAD09E446 /* ThirdPartyNotices.txt */; };
 		077A67CDE873246BEC483355 /* MASShortcutView.m in Sources */ = {isa = PBXBuildFile; fileRef = 7A396EEA27E66AB6B2C9BFEC /* MASShortcutView.m */; };
 		21289C5CC45D7E839A83F21C /* MASLocalization.m in Sources */ = {isa = PBXBuildFile; fileRef = 37E4E01E001BC28562524415 /* MASLocalization.m */; };
 		2AA6D8A57C2AB9D70E3CE3CF /* MASShortcut.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 40B549BB0B0EBA1D7ACC27E6 /* MASShortcut.bundle */; };
@@ -77,6 +78,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A944B65F056C482BAD09E446 /* ThirdPartyNotices.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = ThirdPartyNotices.txt; sourceTree = "<group>"; };
 		051001BBBF8158B68FC29B0D /* MASShortcut.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MASShortcut.h; sourceTree = "<group>"; };
 		05B01072215D63D0B5DE0E89 /* MASHotKey.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MASHotKey.m; sourceTree = "<group>"; };
 		10501F7255F81D2A13E078FF /* Shortcut.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Shortcut.h; sourceTree = "<group>"; };
@@ -358,6 +360,7 @@
 				BCB54DEE164291F8003A59DF /* main.m */,
 				BCB54DF0164291F8003A59DF /* Objektiv-Prefix.pch */,
 				BCB54DF1164291F8003A59DF /* Credits.rtf */,
+				A944B65F056C482BAD09E446 /* ThirdPartyNotices.txt */,
 				BC605B08165B71D500933942 /* Defaults.plist */,
 				BC8DDBC11670DB3D0098F508 /* Blacklist.plist */,
 			);
@@ -467,6 +470,7 @@
 			files = (
 				BCB54DED164291F8003A59DF /* InfoPlist.strings in Resources */,
 				BCB54DF3164291F8003A59DF /* Credits.rtf in Resources */,
+				03A4EDCA48F64A1E8DFE8620 /* ThirdPartyNotices.txt in Resources */,
 				BC605B0A165B71D500933942 /* Defaults.plist in Resources */,
 				BC9C5499165E57A80098709F /* PrefsController.xib in Resources */,
 				BC502C74166F6F0B0075E4D8 /* MainMenu.nib in Resources */,
