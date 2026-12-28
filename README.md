@@ -10,13 +10,18 @@ Install
 
 The app works with macOS 12 (Monterey) onwards.
 
-Install it with [Homebrew][]:
+If you still have the old `objektiv` cask, quit Objektiv and remove the cask
+first with `brew uninstall --cask objektiv`.
+
+Install a release with [Homebrew][] and open it:
 
     $ brew tap nthloop/objektiv https://github.com/nthloop/Objektiv
     $ brew install nthloop/objektiv/objektiv
+    $ open "$(brew --prefix objektiv)/Applications/Objektiv.app"
 
-If you still have the old `objektiv` cask, remove it first with
-`brew uninstall --cask objektiv`.
+The second command works once the first Homebrew release updates the formula.
+Until then, use `brew install --HEAD nthloop/objektiv/objektiv` instead to
+build from `master` with Xcode.
 
 Objektiv is not notarized by Apple, so macOS blocks copies downloaded in a
 browser. The copy that Homebrew installs opens normally. The
@@ -35,7 +40,9 @@ Features
 
 Usage
 ----------------------------------------
-Due to the recent changes in MacOS 10.10+, applications are now incapable of switching the user's default browser silently without a confirmation message. Please set Objektiv as your default browser in your System Prefences > General and everything will work as normal.
+Choose Objektiv as your [default web browser](https://support.apple.com/en-us/102362)
+in System Settings > Desktop & Dock (System Preferences > General on macOS 12).
+Then choose the browser that opens links from Objektiv's menu.
 
 Building & Running
 ----------------------------------------
@@ -49,10 +56,12 @@ command line:
 Releasing
 ----------------------------------------
 
-Set the new version in `Objektiv/Objektiv-Info.plist`, then publish a GitHub
-release with a matching tag, such as `v0.7.0`. The Homebrew workflow builds the
-app, attaches it to the release and updates the formula, so `brew upgrade` finds
-the new version a few minutes later.
+In `Objektiv/Objektiv-Info.plist`, set `CFBundleShortVersionString` to the new
+version and increment the build number (`CFBundleVersion`). Publish a stable
+GitHub release with a tag matching the version, such as `v0.7.0`. The Homebrew
+workflow builds the app, attaches the bottle to the release and updates the
+formula on `master`. Run `brew update` followed by `brew upgrade objektiv`
+to pick up the change.
 
 Copyright & About
 ----------------------------------------
