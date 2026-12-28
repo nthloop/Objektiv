@@ -19,13 +19,7 @@ xcrun clang -fobjc-arc -include "$repo_dir/Objektiv/Objektiv-Prefix.pch" -I "$re
 cp "$repo_dir/Objektiv/en.lproj/Blacklist.plist" "$build_dir/"
 "$build_dir/browser-list-tests"
 
-echo "Homebrew upgrade"
-xcrun clang -fobjc-arc -include "$repo_dir/Objektiv/Objektiv-Prefix.pch" -I "$repo_dir/Objektiv/CDEvents" \
-  "$repo_dir/Tests/HomebrewUpgradeTests.m" "$repo_dir/Objektiv/HomebrewUpgrade.m" \
-  "$repo_dir"/Objektiv/CDEvents/*.m "${flags[@]}" -o "$build_dir/homebrew-upgrade-tests"
-"$build_dir/homebrew-upgrade-tests"
-
 echo "Login item"
-xcrun clang -fno-objc-arc "$repo_dir/Tests/LoginItemMigrationTests.m" \
+xcrun clang -fno-objc-arc "$repo_dir/Tests/LoginItemTests.m" \
   "${flags[@]}" -o "$build_dir/login-item-tests"
 "$build_dir/login-item-tests"

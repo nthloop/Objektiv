@@ -8,20 +8,44 @@
 
 #import "ZeroKitUtilities.h"
 
-typedef NS_ENUM(NSUInteger, LoginItemAction) {
-    LoginItemEnable,
-    LoginItemDisable,
-    LoginItemMigrate
-};
-
-static BOOL InsertLoginItem(LSSharedFileListRef list, NSURL *url) {
-    LSSharedFileListItemRef item = LSSharedFileListInsertItemURL(list, kLSSharedFileListItemLast, NULL, NULL, (CFURLRef)url, NULL, NULL);
-    if (!item) {
-        NSLog(@"Unable to add the login item for %@.", url);
+// Removes the login items of deleted copies of the app and, if asked, of all other copies too.
+static BOOL RemoveLoginItems(NSBundle *bundle, BOOL includeExisting) {
+    LSSharedFileListRef sharedFileList = LSSharedFileListCreate(NULL, kLSSharedFileListSessionLoginItems, NULL);
+    if (!sharedFileList) {
+        NSLog(@"Unable to create the shared file list.");
         return NO;
     }
-    CFRelease(item);
-    return YES;
+
+    NSString *fileName = [[bundle bundlePath] lastPathComponent];
+    NSString *applicationName = [fileName stringByDeletingPathExtension];
+    NSArray *items = [(NSArray *)LSSharedFileListCopySnapshot(sharedFileList, NULL) autorelease];
+    BOOL removed = NO;
+
+    for (id object in items) {
+        LSSharedFileListItemRef item = (LSSharedFileListItemRef)object;
+        CFURLRef url = NULL;
+        OSStatus status = LSSharedFileListItemResolve(item, kLSSharedFileListNoUserInteraction | kLSSharedFileListDoNotMountVolumes, &url, NULL);
+        BOOL matches = NO;
+
+        if (status == fnfErr) {
+            // A deleted app has no bundle ID to compare, only the name in the list.
+            NSString *name = [(NSString *)LSSharedFileListItemCopyDisplayName(item) autorelease];
+            matches = [name isEqualToString: applicationName] || [name isEqualToString: fileName];
+        } else if (status == noErr && url && includeExisting) {
+            NSString *identifier = [[NSBundle bundleWithPath: [(NSURL *)url path]] bundleIdentifier];
+            matches = identifier && [identifier caseInsensitiveCompare: [bundle bundleIdentifier]] == NSOrderedSame;
+        }
+
+        if (matches && LSSharedFileListItemRemove(sharedFileList, item) == noErr) {
+            removed = YES;
+        }
+        if (url) {
+            CFRelease(url);
+        }
+    }
+
+    CFRelease(sharedFileList);
+    return removed;
 }
 
 @implementation ZeroKitUtilities
@@ -34,94 +58,37 @@ static BOOL InsertLoginItem(LSSharedFileListRef list, NSURL *url) {
     [defaults registerDefaults: applicationDefaults];
 }
 
-// A login item can still point to an older copy after an upgrade, whether or not
-// Homebrew has deleted that copy. Only an explicit enable can add a missing item.
-+ (void)updateLoginItemForBundle: (NSBundle *)bundle action: (LoginItemAction)action {
-    NSString *applicationPath = [[bundle bundlePath] stringByResolvingSymlinksInPath];
-    if (!applicationPath || (action != LoginItemDisable && ![[NSFileManager defaultManager] fileExistsAtPath: applicationPath])) {
-        return;
-    }
++ (void)enableLoginItemForBundle: (NSBundle *)bundle {
+    // macOS keeps one login item per app, so a dead one would block the new one.
+    RemoveLoginItems(bundle, NO);
 
     LSSharedFileListRef sharedFileList = LSSharedFileListCreate(NULL, kLSSharedFileListSessionLoginItems, NULL);
-    NSString *applicationName = [[applicationPath lastPathComponent] stringByDeletingPathExtension];
-    NSString *applicationIdentifier = [bundle bundleIdentifier];
-    NSURL *previousURL = nil;
-    BOOL foundCurrent = NO;
-    BOOL removed = NO;
+    NSString *applicationPath = [bundle bundlePath];
+    CFURLRef applicationPathURL = (CFURLRef)[NSURL fileURLWithPath: applicationPath];
 
     if (sharedFileList) {
-        NSArray *sharedFileListArray = (NSArray *)LSSharedFileListCopySnapshot(sharedFileList, NULL);
-        if (!sharedFileListArray) {
-            NSLog(@"Unable to read the shared file list.");
-            CFRelease(sharedFileList);
-            return;
+        LSSharedFileListItemRef sharedFileListItem = LSSharedFileListInsertItemURL(sharedFileList, kLSSharedFileListItemLast, NULL, NULL, applicationPathURL, NULL, NULL);
+
+        if (sharedFileListItem) {
+            CFRelease(sharedFileListItem);
+        } else {
+            NSLog(@"Unable to add the login item.");
         }
 
-        for (id sharedFile in sharedFileListArray) {
-            LSSharedFileListItemRef sharedFileListItem = (LSSharedFileListItemRef)sharedFile;
-            CFURLRef applicationPathURL = NULL;
-            OSStatus status = LSSharedFileListItemResolve(sharedFileListItem, kLSSharedFileListNoUserInteraction | kLSSharedFileListDoNotMountVolumes, &applicationPathURL, NULL);
-            BOOL current = NO;
-            BOOL stale = NO;
-            if (status == fnfErr) {
-                // A deleted bundle cannot provide its identifier; use the saved name.
-                NSString *name = [(NSString *)LSSharedFileListItemCopyDisplayName(sharedFileListItem) autorelease];
-                stale = [name isEqualToString: applicationName] || [name isEqualToString: [applicationPath lastPathComponent]];
-            } else if (status == noErr && [(NSURL *)applicationPathURL isFileURL]) {
-                NSString *resolvedPath = [[(NSURL *)applicationPathURL path] stringByResolvingSymlinksInPath];
-                current = [resolvedPath isEqualToString: applicationPath];
-                if (current) {
-                    foundCurrent = YES;
-                } else {
-                    NSString *identifier = [[NSBundle bundleWithPath: resolvedPath] bundleIdentifier];
-                    stale = [applicationIdentifier length] > 0 && [identifier length] > 0 &&
-                        [identifier caseInsensitiveCompare: applicationIdentifier] == NSOrderedSame;
-                }
-            }
-
-            if (stale || (current && action == LoginItemDisable)) {
-                OSStatus result = LSSharedFileListItemRemove(sharedFileList, sharedFileListItem);
-                if (result == noErr) {
-                    removed = YES;
-                    if (status == noErr) {
-                        previousURL = [[(NSURL *)applicationPathURL retain] autorelease];
-                    }
-                } else {
-                    NSLog(@"Unable to remove the login item (%d).", (int)result);
-                }
-            }
-
-            if (applicationPathURL) {
-                CFRelease(applicationPathURL);
-            }
-        }
-
-        if (!foundCurrent && (action == LoginItemEnable || (action == LoginItemMigrate && removed))) {
-            // An old item blocks insertion. Restore it if replacement fails,
-            // or retry the new path once if the old copy is already gone.
-            NSURL *url = [NSURL fileURLWithPath: applicationPath];
-            if (!InsertLoginItem(sharedFileList, url) && removed) {
-                InsertLoginItem(sharedFileList, previousURL ?: url);
-            }
-        }
-
-        [sharedFileListArray release];
         CFRelease(sharedFileList);
     } else {
         NSLog(@"Unable to create the shared file list.");
     }
 }
 
-+ (void)enableLoginItemForBundle: (NSBundle *)bundle {
-    [self updateLoginItemForBundle: bundle action: LoginItemEnable];
-}
-
 + (void)disableLoginItemForBundle: (NSBundle *)bundle {
-    [self updateLoginItemForBundle: bundle action: LoginItemDisable];
+    RemoveLoginItems(bundle, YES);
 }
 
-+ (void)migrateLoginItemForBundle: (NSBundle *)bundle {
-    [self updateLoginItemForBundle: bundle action: LoginItemMigrate];
++ (void)replaceDeadLoginItemForBundle: (NSBundle *)bundle {
+    if (RemoveLoginItems(bundle, NO)) {
+        [self enableLoginItemForBundle: bundle];
+    }
 }
 
 @end

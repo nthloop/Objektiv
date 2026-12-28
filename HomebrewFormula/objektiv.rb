@@ -32,9 +32,8 @@ class Objektiv < Formula
       To list it in your Applications folder:
         ln -s #{opt_prefix}/Applications/Objektiv.app /Applications/
 
-      Objektiv restarts after an upgrade, waiting for any open menu, overlay
-      or preferences to close. If it was off and you use "Launch on Login",
-      open it once to update the login item before you log out.
+      After an upgrade, quit Objektiv and open it again before you log out.
+      Otherwise "Launch on Login" stops working until you open it once.
     EOS
   end
 

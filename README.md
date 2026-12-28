@@ -23,6 +23,9 @@ The second command works once the first Homebrew release updates the formula.
 Until then, use `brew install --HEAD nthloop/objektiv/objektiv` instead to
 build from `master` with Xcode.
 
+After `brew upgrade`, quit Objektiv and open it again. If you use Launch on
+Login, do this before you log out, or it won't start at the next login.
+
 Objektiv is not notarized by Apple, so macOS blocks copies downloaded in a
 browser. The copy that Homebrew installs opens normally. The
 [older downloads][download], up to 0.6.3, are also Intel only.

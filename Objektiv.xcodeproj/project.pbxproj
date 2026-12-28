@@ -28,7 +28,6 @@
 		BC68B2D81653CF92009465F5 /* Carbon.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BC68B2D71653CF92009465F5 /* Carbon.framework */; };
 		BC8DDBC31670DB3D0098F508 /* Blacklist.plist in Resources */ = {isa = PBXBuildFile; fileRef = BC8DDBC11670DB3D0098F508 /* Blacklist.plist */; };
 		BC9736A716806798002304FA /* BrowsersMenu.m in Sources */ = {isa = PBXBuildFile; fileRef = BC9736A616806798002304FA /* BrowsersMenu.m */; };
-		D21C0A703B7F4C58A19E6071 /* HomebrewUpgrade.m in Sources */ = {isa = PBXBuildFile; fileRef = D21C0A6F3B7F4C58A19E6071 /* HomebrewUpgrade.m */; };
 		BC9736B01680ACC1002304FA /* BrowserItem.m in Sources */ = {isa = PBXBuildFile; fileRef = BC9736AF1680ACC1002304FA /* BrowserItem.m */; };
 		BC9A149816ADE25000495314 /* Objektiv.iconset in Resources */ = {isa = PBXBuildFile; fileRef = BC9A149716ADE25000495314 /* Objektiv.iconset */; };
 		BC9C5498165E57A80098709F /* PrefsController.m in Sources */ = {isa = PBXBuildFile; fileRef = BC9C5496165E57A80098709F /* PrefsController.m */; };
@@ -121,8 +120,6 @@
 		BC9736A516806798002304FA /* BrowsersMenu.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = BrowsersMenu.h; sourceTree = "<group>"; };
 		BC9736A616806798002304FA /* BrowsersMenu.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = BrowsersMenu.m; sourceTree = "<group>"; };
 		BC9736A91680A8D0002304FA /* en */ = {isa = PBXFileReference; fileEncoding = 10; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
-		D21C0A6E3B7F4C58A19E6071 /* HomebrewUpgrade.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = HomebrewUpgrade.h; sourceTree = "<group>"; };
-		D21C0A6F3B7F4C58A19E6071 /* HomebrewUpgrade.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = HomebrewUpgrade.m; sourceTree = "<group>"; };
 		BC9736AE1680ACC1002304FA /* BrowserItem.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = BrowserItem.h; sourceTree = "<group>"; };
 		BC9736AF1680ACC1002304FA /* BrowserItem.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = BrowserItem.m; sourceTree = "<group>"; };
 		BC9A149716ADE25000495314 /* Objektiv.iconset */ = {isa = PBXFileReference; lastKnownFileType = folder.iconset; path = Objektiv.iconset; sourceTree = "<group>"; };
@@ -269,8 +266,6 @@
 			children = (
 				BC9736AE1680ACC1002304FA /* BrowserItem.h */,
 				BC9736AF1680ACC1002304FA /* BrowserItem.m */,
-				D21C0A6E3B7F4C58A19E6071 /* HomebrewUpgrade.h */,
-				D21C0A6F3B7F4C58A19E6071 /* HomebrewUpgrade.m */,
 				BCFF40CB167F3D8D00F9B8C5 /* ImageUtils.h */,
 				BCFF40CC167F3D8D00F9B8C5 /* ImageUtils.m */,
 				BC265CC916AAF9CE00DB7EDD /* Browsers.h */,
@@ -526,7 +521,6 @@
 				BCFF40CD167F3D8D00F9B8C5 /* ImageUtils.m in Sources */,
 				BC9736A716806798002304FA /* BrowsersMenu.m in Sources */,
 				BC9736B01680ACC1002304FA /* BrowserItem.m in Sources */,
-				D21C0A703B7F4C58A19E6071 /* HomebrewUpgrade.m in Sources */,
 				BCE2D47F1681B76200F4B40D /* OverlayWindow.m in Sources */,
 				BCE2D4861681CD4300F4B40D /* OverlayWindowView.m in Sources */,
 				BC084585168484D500619E60 /* ZeroKitUtilities.m in Sources */,

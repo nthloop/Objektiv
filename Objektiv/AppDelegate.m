@@ -18,7 +18,6 @@
 #import "Shortcut.h"
 #import "PFMoveApplication.h"
 #import "CDEvents.h"
-#import "HomebrewUpgrade.h"
 
 @interface AppDelegate()
 {
@@ -29,9 +28,6 @@
     NSWorkspace *sharedWorkspace;
     OverlayWindow *overlayWindow;
     CDEvents *cdEvents;
-    HomebrewUpgrade *homebrewUpgrade;
-    BOOL checkedLoginItem;
-    BOOL restarting;
     NSString *_defaultBrowser;
 }
 @end
@@ -67,9 +63,15 @@
     [ZeroKitUtilities registerDefaultsForBundle:[NSBundle mainBundle]];
     defaults = [NSUserDefaults standardUserDefaults];
 
-    homebrewUpgrade = [[HomebrewUpgrade alloc] initWithAppPath:[[NSBundle mainBundle] bundlePath]];
-    [self checkLoginItem];
-    if (!homebrewUpgrade.otherVersion) [self displayAreWeDefaultMsg];
+    // After an upgrade with Homebrew, the login item still points to the deleted old version.
+    // Copies from elsewhere, such as a build from Xcode, must not take it over.
+    NSBundle *app = [NSBundle mainBundle];
+    BOOL fromHomebrew = [[[app bundlePath] stringByResolvingSymlinksInPath] containsString:@"/Cellar/objektiv/"];
+    if (fromHomebrew && [defaults boolForKey:PrefStartAtLogin]) {
+        [ZeroKitUtilities replaceDeadLoginItemForBundle:app];
+    }
+
+    [self displayAreWeDefaultMsg];
 
     [defaults addObserver:self
                forKeyPath:PrefAutoHideIcon
@@ -89,15 +91,7 @@
 
     overlayWindow = [[OverlayWindow alloc] init];
 
-    @try {
-        [self watchApplicationsFolder];
-    } @catch (NSException *exception) {
-        if (![exception.name isEqualToString:CDEventsEventStreamCreationFailureException]) @throw;
-        NSLog(@"Can't watch for application changes: %@", exception);
-    }
-    [self watchHomebrew];
-    // The link may already have changed before the watcher was registered.
-    [self restartAfterUpgrade];
+    [self watchApplicationsFolder];
 
     NSLog(@"applicationDidFinishLaunching :: finish");
 }
@@ -114,98 +108,6 @@
         [[Browsers sharedInstance] findBrowsersAsync];
     }];
     cdEvents.ignoreEventsFromSubDirectories = YES;
-}
-
-- (void)watchHomebrew
-{
-    __weak AppDelegate *weakSelf = self;
-    [homebrewUpgrade watchWithBlock:^{
-        [weakSelf restartAfterUpgrade];
-    }];
-}
-
-- (BOOL)canRestart
-{
-    BOOL prefsAreOpen = self.prefsController.isWindowLoaded && self.prefsController.window.isVisible;
-    return !browserMenu.menuIsOpen && !overlayWindow.isVisible && !prefsAreOpen;
-}
-
-- (void)checkLoginItem
-{
-    // An obsolete copy can itself be started at login. Wait for a missing
-    // link to return before deciding whether this copy should repair it.
-    if (checkedLoginItem || (homebrewUpgrade && !homebrewUpgrade.isCurrent)) return;
-    checkedLoginItem = YES;
-    if ([defaults boolForKey:PrefStartAtLogin]) {
-        [ZeroKitUtilities migrateLoginItemForBundle:[NSBundle mainBundle]];
-    }
-}
-
-- (void)restartAfterUpgrade
-{
-    [NSObject cancelPreviousPerformRequestsWithTarget:self selector:_cmd object:nil];
-    if (restarting) return;
-
-    NSURL *newVersion = homebrewUpgrade.otherVersion;
-    if (!newVersion) {
-        [self checkLoginItem];
-        return;
-    }
-    checkedLoginItem = NO;
-
-    if (![self canRestart])
-    {
-        [self performSelector:_cmd withObject:nil afterDelay:10];
-        return;
-    }
-
-    NSLog(@"Restarting as %@", newVersion.path);
-    restarting = YES;
-
-    NSWorkspaceOpenConfiguration *configuration = [NSWorkspaceOpenConfiguration configuration];
-    // Reuse this exact installation if it is already running, never the old one.
-    configuration.createsNewApplicationInstance = NO;
-    configuration.allowsRunningApplicationSubstitution = NO;
-    configuration.activates = NO;
-    configuration.promptsUserIfNeeded = NO;
-    __weak AppDelegate *weakSelf = self;
-    [sharedWorkspace openApplicationAtURL:newVersion
-                            configuration:configuration
-                        completionHandler:^(NSRunningApplication *app, NSError *error) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            if (error) NSLog(@"Can't open the new version: %@", error);
-            [weakSelf finishRestart:app atURL:newVersion];
-        });
-    }];
-}
-
-- (void)finishRestart:(NSRunningApplication *)app atURL:(NSURL *)url
-{
-    // Another link change may have arrived while the launch was in progress.
-    if (![url.path isEqualToString:homebrewUpgrade.otherVersion.path]) {
-        restarting = NO;
-        [self restartAfterUpgrade];
-        return;
-    }
-    if (!app || app.terminated || [app isEqual:[NSRunningApplication currentApplication]] ||
-        ![app.bundleURL.path.stringByResolvingSymlinksInPath isEqualToString:url.path]) {
-        restarting = NO;
-        return;
-    }
-    // A reused process can still be launching, or the user may have opened the menu.
-    if (!app.finishedLaunching || ![self canRestart]) {
-        __weak AppDelegate *weakSelf = self;
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-            [weakSelf finishRestart:app atURL:url];
-        });
-        return;
-    }
-
-    // A reused instance does not run its startup migration again.
-    if ([defaults boolForKey:PrefStartAtLogin]) {
-        [ZeroKitUtilities migrateLoginItemForBundle:[NSBundle bundleWithURL:url]];
-    }
-    [NSApp terminate:nil];
 }
 
 - (BOOL)applicationShouldHandleReopen: (NSApplication *)application hasVisibleWindows: (BOOL)visibleWindows
@@ -254,30 +156,11 @@
     }
 }
 
-- (NSBundle *)loginItemBundle
-{
-    NSBundle *running = [NSBundle mainBundle];
-    NSURL *selected = homebrewUpgrade.otherVersion;
-    if (!selected) return running;
-    NSBundle *replacement = [NSBundle bundleWithURL:selected];
-    if (!replacement.executablePath) return running;
-
-    // Keep the working copy if its replacement failed to launch. Homebrew
-    // may also have deleted this copy while Preferences was open.
-    if (![[NSFileManager defaultManager] fileExistsAtPath:running.bundlePath]) return replacement;
-    NSArray *copies = [NSRunningApplication runningApplicationsWithBundleIdentifier:running.bundleIdentifier];
-    for (NSRunningApplication *app in copies) {
-        if (!app.terminated && app.finishedLaunching &&
-            [app.bundleURL.path.stringByResolvingSymlinksInPath isEqualToString:selected.path]) return replacement;
-    }
-    return running;
-}
-
 - (void) toggleLoginItem
 {
     if ([defaults boolForKey:PrefStartAtLogin])
     {
-        [ZeroKitUtilities enableLoginItemForBundle:[self loginItemBundle]];
+        [ZeroKitUtilities enableLoginItemForBundle:[NSBundle mainBundle]];
     }
     else
     {
