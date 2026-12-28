@@ -32,8 +32,9 @@ class Objektiv < Formula
       To list it in your Applications folder:
         ln -s #{opt_prefix}/Applications/Objektiv.app /Applications/
 
-      Objektiv restarts by itself after an upgrade. If it was not running, open it
-      once, or "Launch on Login" stops working.
+      Objektiv restarts after an upgrade, waiting for any open menu, overlay
+      or preferences to close. If it was off and you use "Launch on Login",
+      open it once to update the login item before you log out.
     EOS
   end
 

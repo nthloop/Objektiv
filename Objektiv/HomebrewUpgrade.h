@@ -15,6 +15,9 @@
 // Returns nil if Homebrew did not install the app at this path.
 - (instancetype)initWithAppPath:(NSString *)appPath;
 
+// False while Homebrew is replacing the link, too.
+@property (readonly) BOOL isCurrent;
+
 // The app Homebrew's link leads to, or nil if that is still this one.
 @property (readonly) NSURL *otherVersion;
 
