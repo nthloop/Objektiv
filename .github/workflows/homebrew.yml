@@ -14,27 +14,31 @@ defaults:
   run:
     shell: bash
 
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  TAG: ${{ github.event.release.tag_name }}
+
 jobs:
   bottle:
+    if: github.event_name == 'pull_request'
     runs-on: macos-latest
     timeout-minutes: 30
-    concurrency:
-      group: homebrew-${{ github.event_name == 'release' && 'releases' || github.run_id }}
-      queue: max
-      cancel-in-progress: false
     permissions:
-      contents: write
-    env:
-      HOMEBREW_NO_AUTO_UPDATE: 1
-      TAG: ${{ github.event.release.tag_name }}
-    steps:
+      contents: read
+    steps: &bottle_steps
       - uses: actions/checkout@v7
         with:
-          # The formula to update is on the default branch, not at the tag.
-          ref: ${{ github.event.release && github.event.repository.default_branch }}
+          persist-credentials: false
 
       - name: Test the browser list and the login item
         run: bash Tests/run-tests.sh
+
+      # Compile the tests at the tag before switching to the current formula.
+      - uses: actions/checkout@v7
+        if: github.event_name == 'release'
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
 
       - name: Use this checkout as the Homebrew tap
         run: |
@@ -44,7 +48,16 @@ jobs:
 
       - name: Point the formula at the code to build
         run: |
-          if [ -n "$TAG" ]; then
+          if [ "$GITHUB_EVENT_NAME" = release ]; then
+            # The URL is inserted into a double-quoted Ruby string.
+            if ! [[ "$TAG" =~ ^v?[0-9]+(\.[0-9]+)+$ ]]; then
+              echo "Expected a release tag such as v0.7.0." >&2
+              exit 1
+            fi
+            # Unlike install, info does not trust a fully qualified formula.
+            if brew command trust >/dev/null 2>&1; then
+              brew trust --formula nthloop/objektiv/objektiv
+            fi
             current_version=$(brew info --json=v2 nthloop/objektiv/objektiv | jq -r '.formulae[0].versions.stable // empty')
             repo=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY
             url=$repo/archive/refs/tags/$TAG.tar.gz
@@ -105,8 +118,16 @@ jobs:
           brew install nthloop/objektiv/objektiv
           jq -e .poured_from_bottle "$(brew --prefix objektiv)/INSTALL_RECEIPT.json"
           brew test nthloop/objektiv/objektiv
+          app=$(brew --prefix objektiv)/Applications/Objektiv.app
+          if [ -n "$TAG" ]; then
+            version=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
+            if [ "$version" != "${TAG#v}" ]; then
+              echo "The bottle contains Objektiv $version, expected ${TAG#v}." >&2
+              exit 1
+            fi
+          fi
           # If macOS refused the app, "open" would hang here until the timeout.
-          open "$(brew --prefix objektiv)/Applications/Objektiv.app"
+          open "$app"
           sleep 10
           pgrep -x Objektiv
 
@@ -119,11 +140,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$TAG" "$BOTTLE"
 
-      - name: Update the formula
+      - name: Point the bottle at the release
         if: github.event_name == 'release' && env.UPDATE_FORMULA != 'false'
         run: |
           jq --arg url "$RELEASE_ROOT_URL" '.[].bottle.root_url = $url' bottle.json > release.json
           brew bottle --merge --write --no-commit --no-all-checks release.json
+
+      - name: Update the formula
+        if: github.event_name == 'release' && env.UPDATE_FORMULA != 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           if git diff --quiet -- HomebrewFormula/objektiv.rb; then
             echo "The formula already points at this release."
             exit 0
@@ -131,5 +158,17 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update the Homebrew formula to $TAG" HomebrewFormula/objektiv.rb
+          gh auth setup-git
           git pull --rebase
           git push
+
+  release:
+    if: github.event_name == 'release'
+    runs-on: macos-latest
+    timeout-minutes: 30
+    concurrency:
+      group: homebrew-releases
+      queue: max
+    permissions:
+      contents: write
+    steps: *bottle_steps

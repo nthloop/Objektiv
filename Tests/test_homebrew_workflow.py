@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -18,7 +19,6 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = yaml.safe_load((ROOT / ".github/workflows/homebrew.yml").read_text())
-STEPS = WORKFLOW["jobs"]["bottle"]["steps"]
 
 # Only external services and macOS tools are substituted. The workflow's actual
 # Bash, Perl, jq, hashes, formula edits, and Git commit/rebase/push commands run.
@@ -37,7 +37,10 @@ if name == 'curl':
 elif name == 'brew':
     if args[0] == '--repository':
         print(root / 'taps/nthloop/homebrew-objektiv')
+    elif args == ['trust', '--formula', 'nthloop/objektiv/objektiv']:
+        (root / 'trusted').touch()
     elif args[0] == 'info':
+        assert (root / 'trusted').exists()
         print(json.dumps({'formulae': [{'versions': {'stable': version()}}]}))
     elif args[0] == 'ruby':
         # Model Homebrew's Version comparison; Ruby syntax is checked separately.
@@ -80,7 +83,9 @@ elif name == 'brew':
 elif name == 'gh':
     asset = root / 'published-asset'
     bottle = os.environ.get('BOTTLE')
-    if args[:2] == ['release', 'view']:
+    if args == ['auth', 'setup-git']:
+        pass
+    elif args[:2] == ['release', 'view']:
         print(json.dumps({'assets': [{'name': bottle}] if asset.exists() else []}))
     elif args[:2] == ['release', 'download']:
         dest = pathlib.Path(args[args.index('--dir') + 1])
@@ -91,6 +96,10 @@ elif name == 'gh':
         shutil.copyfile(args[3], asset)
     else:
         raise AssertionError(args)
+elif name == 'plutil':
+    assert args == ['-extract', 'CFBundleShortVersionString', 'raw',
+                    str(root / 'prefix/Applications/Objektiv.app/Contents/Info.plist')]
+    print(os.environ.get('APP_VERSION', '0.7.0'))
 elif name == 'pgrep':
     print('1234')
 elif name not in ('open', 'sleep'):
@@ -113,10 +122,13 @@ class HomebrewWorkflowTests(unittest.TestCase):
         self.git("remote", "add", "origin", str(self.remote))
         (self.repo / "HomebrewFormula").mkdir()
         self.formula = self.repo / "HomebrewFormula/objektiv.rb"
-        self.formula.write_text((ROOT / "HomebrewFormula/objektiv.rb").read_text())
+        # Start with the head-only formula even after the workflow has published releases.
+        formula = (ROOT / "HomebrewFormula/objektiv.rb").read_text()
+        formula = re.sub(r'^  (url|sha256) ".*"\n', '', formula, flags=re.M)
+        self.formula.write_text(re.sub(r'\n  bottle do\n.*?\n  end\n', '', formula, flags=re.S))
         self.bin = self.root / "bin"
         self.bin.mkdir()
-        for name in ("brew", "gh", "curl", "open", "sleep", "pgrep"):
+        for name in ("brew", "gh", "curl", "plutil", "open", "sleep", "pgrep"):
             path = self.bin / name
             path.write_text(FAKE_TOOL)
             path.chmod(0o755)
@@ -149,22 +161,30 @@ class HomebrewWorkflowTests(unittest.TestCase):
         return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
 
     def run_steps(self, release=True, before_update=None):
+        job = WORKFLOW["jobs"]["release" if release else "bottle"]
+        event = "release" if release else "pull_request"
+        self.assertEqual(job["if"], f"github.event_name == '{event}'")
+        self.assertEqual(job["permissions"], {"contents": "write" if release else "read"})
+        self.env["GITHUB_EVENT_NAME"] = event
         if not release:
             self.env["TAG"] = ""
-        for step in STEPS:
+        for step in job["steps"]:
             if "run" not in step:
+                self.assertIs(step["with"]["persist-credentials"], False)
                 continue
             # These test the app itself and only run on macOS.
             if "Tests/" in step["run"]:
                 continue
             condition = step.get("if", "")
             if condition:
-                self.assertTrue(condition.startswith("github.event_name == 'release'"), condition)
-                if not release:
-                    continue
-                if "BOTTLE_EXISTS" in condition and self.env.get("BOTTLE_EXISTS") == "true":
-                    continue
-                if "UPDATE_FORMULA" in condition and self.env.get("UPDATE_FORMULA") == "false":
+                enabled = {
+                    "github.event_name == 'release'": release,
+                    "github.event_name == 'release' && env.BOTTLE_EXISTS != 'true'":
+                        release and self.env.get("BOTTLE_EXISTS") != "true",
+                    "github.event_name == 'release' && env.UPDATE_FORMULA != 'false'":
+                        release and self.env.get("UPDATE_FORMULA") != "false",
+                }
+                if not enabled[condition]:
                     continue
             if step["name"] == "Update the formula" and before_update:
                 before_update()
@@ -188,6 +208,22 @@ class HomebrewWorkflowTests(unittest.TestCase):
         self.assertIn("https://github.example/owner/Objektiv/releases/download/v0.7.0", self.formula.read_text())
         self.assertNotIn('root_url "file:', self.formula.read_text())
         self.assertEqual(self.git("rev-parse", "HEAD"), self.git("rev-parse", "master", cwd=self.remote))
+
+    def test_invalid_tag_is_not_inserted_in_the_formula(self):
+        self.initial_commit()
+        self.env["TAG"] = 'v0.7.0#{1+1}'
+        failed, _ = self.run_steps()
+        self.assertEqual(failed, "Point the formula at the code to build")
+        self.assertFalse(any(c[0] in ("curl", "gh") for c in self.calls()))
+        self.assertEqual(self.git("diff"), "")
+
+    def test_wrong_app_version_does_not_publish(self):
+        self.initial_commit()
+        self.env["APP_VERSION"] = "0.6.3"
+        failed, _ = self.run_steps()
+        self.assertEqual(failed, "Install the bottle and open the app")
+        self.assertFalse((self.root / "published-asset").exists())
+        self.assertEqual(self.git("rev-parse", "master", cwd=self.remote), self.initial_head)
 
     def test_failed_test_does_not_publish(self):
         self.initial_commit()
@@ -241,6 +277,7 @@ class HomebrewWorkflowTests(unittest.TestCase):
     def test_pull_request_does_not_publish(self):
         self.initial_commit()
         self.assertIsNone(self.run_steps(release=False))
+        self.assertIn(["brew", "test", "nthloop/objektiv/objektiv"], self.calls())
         self.assertFalse(any(c[0] == "gh" for c in self.calls()))
         self.assertEqual(self.git("rev-parse", "master", cwd=self.remote), self.initial_head)
 
