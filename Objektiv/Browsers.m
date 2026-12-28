@@ -68,8 +68,12 @@
 - (NSString*) defaultBrowserIdentifier
 {
     NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
-    return [defaults valueForKey:PrefSelectedBrowser];
-    
+    NSString *identifier = [defaults stringForKey:PrefSelectedBrowser];
+    // Older versions let users select Objektiv. Never forward a link back to ourselves.
+    if (!identifier.length || [identifier caseInsensitiveCompare:@"com.nthloop.Objektiv"] == NSOrderedSame) {
+        return @"com.apple.Safari";
+    }
+    return identifier;
 }
 
 - (NSString*) systemDefaultBrowser

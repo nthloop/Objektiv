@@ -22,6 +22,15 @@ static NSString *PathForIdentifier(id self, SEL command, NSString *identifier) {
 
 static NSUInteger failures;
 
+static void CheckSelection(NSString *saved, NSString *expected) {
+    [[NSUserDefaults standardUserDefaults] registerDefaults:@{PrefSelectedBrowser: saved}];
+    NSString *selected = [Browsers sharedInstance].defaultBrowserIdentifier;
+    BOOL passed = [selected isEqualToString:expected];
+    printf("%s forward links to %s when %s was selected\n",
+           passed ? "PASS" : "FAIL", expected.UTF8String, saved.UTF8String);
+    if (!passed) failures++;
+}
+
 static void Check(NSString *name, NSArray *identifiers, NSArray *expected) {
     installed = identifiers;
     Browsers *browsers = [[Browsers alloc] init];
@@ -53,6 +62,10 @@ int main(void) {
               @[@"com.nthloop.objektiv", safari, @"com.nthloop.Objektiv"], @[safari]);
         Check(@"other apps to hide are not listed in any case",
               @[@"com.googlecode.iterm2", @"com.evernote.Evernote", chrome], @[chrome]);
+
+        CheckSelection(@"com.nthloop.Objektiv", safari);
+        CheckSelection(@"com.nthloop.objektiv", safari);
+        CheckSelection(chrome, chrome);
         return failures ? 1 : 0;
     }
 }
