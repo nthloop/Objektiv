@@ -8,9 +8,27 @@ designer or use multiple browsers in your workflow.
 Install
 ----------------------------------------
 
-The app works with Mac OS X 10.8 (Mountain Lion) onwards.
+The app works with macOS 12 (Monterey) onwards.
 
-You can either **[download Objektiv][download]** or install it via homebrew: `brew install objektiv`
+If you still have the old `objektiv` cask, quit Objektiv and remove the cask
+first with `brew uninstall --cask objektiv`.
+
+Install a release with [Homebrew][] and open it:
+
+    $ brew tap nthloop/objektiv https://github.com/nthloop/Objektiv
+    $ brew install nthloop/objektiv/objektiv
+    $ open "$(brew --prefix objektiv)/Applications/Objektiv.app"
+
+The second command works once the first Homebrew release updates the formula.
+Until then, use `brew install --HEAD nthloop/objektiv/objektiv` instead to
+build from `master` with Xcode.
+
+After `brew upgrade`, quit Objektiv and open it again. If you use Launch on
+Login, do this before you log out, or it won't start at the next login.
+
+Objektiv is not notarized by Apple, so macOS blocks copies downloaded in a
+browser. The copy that Homebrew installs opens normally. The
+[older downloads][download], up to 0.6.3, are also Intel only.
 
 Features
 ----------------------------------------
@@ -25,19 +43,28 @@ Features
 
 Usage
 ----------------------------------------
-Due to the recent changes in MacOS 10.10+, applications are now incapable of switching the user's default browser silently without a confirmation message. Please set Objektiv as your default browser in your System Prefences > General and everything will work as normal.
+Choose Objektiv as your [default web browser](https://support.apple.com/en-us/102362)
+in System Settings > Desktop & Dock (System Preferences > General on macOS 12).
+Then choose the browser that opens links from Objektiv's menu.
 
 Building & Running
 ----------------------------------------
 
-Objektiv requires [CocoaPods][] in order to be built.
+Open `Objektiv.xcodeproj` in Xcode and run it, or build it from the
+command line:
 
-After cloning this repository, run:
+    $ xcodebuild -target Objektiv
+    $ open build/Release/Objektiv.app
 
-    $ pod install
+Releasing
+----------------------------------------
 
-in order to grab dependencies. Also, make sure that you open
-`Objektiv.xcworkspace`, not `Objektiv.xcodeproj`.
+In `Objektiv/Objektiv-Info.plist`, set `CFBundleShortVersionString` to the new
+version and increment the build number (`CFBundleVersion`). Publish a stable
+GitHub release with a tag matching the version, such as `v0.7.0`. The Homebrew
+workflow builds the app, attaches the bottle to the release and updates the
+formula on `master`. Run `brew update` followed by `brew upgrade objektiv`
+to pick up the change.
 
 Copyright & About
 ----------------------------------------
@@ -63,15 +90,13 @@ Credits
   - [ZeroKit][] by eczarny (MIT Licensed, portions of source used)
   - [MASShortcut][] by Vadim Shpakovski (BSD Licensed)
   - [CDEvents][] by Aron Cedercrantz (MIT Licensed)
-  - [Sparkle][] by Andy Matuschak
   - [NSWorkspace+Utils][1] from Mozilla's Camino project (MPL)
 
   [logo]:        Objektiv/Objektiv.iconset/icon_128x128.png
+  [Homebrew]:    https://brew.sh
   [download]:    https://github.com/nthloop/Objektiv/releases
   [nth loop]:    http://nthloop.com
-  [CocoaPods]:   http://cocoapods.org/
   [ZeroKit]:     https://github.com/eczarny/zerokit
   [MASShortcut]: https://github.com/shpakovski/MASShortcut
   [CDEvents]:    http://aron.cedercrantz.com/CDEvents/
-  [Sparkle]:     http://sparkle.andymatuschak.org/
   [1]:           http://hg.mozilla.org/camino/file/6d654a6d1cf4/src/extensions/NSWorkspace%2BUtils.h

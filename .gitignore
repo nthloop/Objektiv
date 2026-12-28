@@ -1,6 +1,6 @@
 tmp
 project.xcworkspace
 xcuserdata
-Podfile.lock
-Pods
+build
+__pycache__/
 .DS_Store

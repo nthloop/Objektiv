@@ -13,5 +13,6 @@
 + (void)registerDefaultsForBundle: (NSBundle *)bundle;
 + (void)enableLoginItemForBundle: (NSBundle *)bundle;
 + (void)disableLoginItemForBundle: (NSBundle *)bundle;
++ (void)replaceDeadLoginItemForBundle: (NSBundle *)bundle;
 
 @end

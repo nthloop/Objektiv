@@ -15,10 +15,9 @@
 #import "BrowsersMenu.h"
 #import "OverlayWindow.h"
 #import "ZeroKitUtilities.h"
-#import <MASShortcut/Shortcut.h>
+#import "Shortcut.h"
 #import "PFMoveApplication.h"
-#import <CDEvents.h>
-#import <Sparkle/Sparkle.h>
+#import "CDEvents.h"
 
 @interface AppDelegate()
 {
@@ -55,8 +54,6 @@
 
     NSLog(@"applicationDidFinishLaunching");
 
-//    [[SUUpdater sharedUpdater] checkForUpdatesInBackground];
-
     self.prefsController = [[PrefsController alloc] initWithWindowNibName:@"PrefsController"];
     sharedWorkspace = [NSWorkspace sharedWorkspace];
 
@@ -65,7 +62,15 @@
     NSLog(@"Setting defaults");
     [ZeroKitUtilities registerDefaultsForBundle:[NSBundle mainBundle]];
     defaults = [NSUserDefaults standardUserDefaults];
-    
+
+    // After an upgrade with Homebrew, the login item still points to the deleted old version.
+    // Copies from elsewhere, such as a build from Xcode, must not take it over.
+    NSBundle *app = [NSBundle mainBundle];
+    BOOL fromHomebrew = [[[app bundlePath] stringByResolvingSymlinksInPath] containsString:@"/Cellar/objektiv/"];
+    if (fromHomebrew && [defaults boolForKey:PrefStartAtLogin]) {
+        [ZeroKitUtilities replaceDeadLoginItemForBundle:app];
+    }
+
     [self displayAreWeDefaultMsg];
 
     [defaults addObserver:self
